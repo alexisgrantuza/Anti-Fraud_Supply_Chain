@@ -1,0 +1,31 @@
+{
+  "name": "blockchain",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run blockchain:node\" \"npm run backend:dev\" \"npm run frontend:dev\"",
+    "build": "npm run blockchain:compile && npm run backend:build && npm run frontend:build",
+    "test": "npm run blockchain:test && npm run backend:test && npm run frontend:test",
+    "blockchain:node": "cd packages/blockchain && npx hardhat node",
+    "blockchain:compile": "cd packages/blockchain && npx hardhat compile",
+    "blockchain:deploy": "cd packages/blockchain && npx hardhat run scripts/deploy.ts --network mumbai",
+    "blockchain:test": "cd packages/blockchain && npx hardhat test",
+    "backend:dev": "cd packages/supplychain-backend && npm run dev",
+    "backend:build": "cd packages/supplychain-backend && npm run build",
+    "backend:test": "cd packages/supplychain-backend && npm run test",
+    "backend:migrate": "cd packages/supplychain-backend && npx prisma migrate dev",
+    "backend:generate": "cd packages/supplychain-backend && npx prisma generate",
+    "backend:reset": "cd packages/supplychain-backend && npx prisma migrate reset",
+    "frontend:dev": "cd packages/supplychain-frontend && npm run dev",
+    "frontend:build": "cd packages/supplychain-frontend && npm run build",
+    "frontend:test": "cd packages/supplychain-frontend && npm run test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

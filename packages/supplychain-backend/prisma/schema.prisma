@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Supplier {
+  id              String   @id @default(cuid())
+  name            String
+  licenseNumber   String   @unique
+  walletAddress   String   @unique
+  isVerified      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  batches         MaterialBatch[]
+  
+  @@map("suppliers")
+}
+
+model MaterialBatch {
+  id              String      @id @default(cuid())
+  supplierId      String
+  materialType    String
+  quantity        Int
+  testResults     Json?
+  certificateHash String?
+  blockchainTx    String?
+  qrCode          String      @unique
+  status          BatchStatus @default(REGISTERED)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  
+  supplier        Supplier @relation(fields: [supplierId], references: [id])
+  deliveries      Delivery[]
+  inspections     Inspection[]
+  auditLogs       AuditLog[]
+  
+  @@map("material_batches")
+}
+
+model Delivery {
+  id              String   @id @default(cuid())
+  batchId         String
+  recipientName   String
+  recipientAddress String
+  deliveryDate    DateTime
+  signatureHash   String?
+  status          DeliveryStatus @default(PENDING)
+  createdAt       DateTime @default(now())
+  
+  batch           MaterialBatch @relation(fields: [batchId], references: [id])
+  
+  @@map("deliveries")
+}
+
+model Inspection {
+  id              String   @id @default(cuid())
+  batchId         String
+  inspectorId     String
+  inspectionDate  DateTime
+  results         Json
+  photos          String[]
+  passed          Boolean
+  comments        String?
+  createdAt       DateTime @default(now())
+  
+  batch           MaterialBatch @relation(fields: [batchId], references: [id])
+  
+  @@map("inspections")
+}
+
+model AuditLog {
+  id              String   @id @default(cuid())
+  entityType      String   // batch, supplier, delivery
+  entityId        String
+  action          String   // created, updated, deleted
+  userId          String
+  oldData         Json?
+  newData         Json?
+  timestamp       DateTime @default(now())
+  
+  batch           MaterialBatch? @relation(fields: [entityId], references: [id])
+  
+  @@map("audit_logs")
+}
+
+enum BatchStatus {
+  REGISTERED
+  IN_TRANSIT
+  DELIVERED
+  INSPECTED
+  APPROVED
+  REJECTED
+}
+
+enum DeliveryStatus {
+  PENDING
+  IN_TRANSIT
+  DELIVERED
+  CONFIRMED
+}
