@@ -1,6 +1,6 @@
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
-import Features from "./components/Features";
+import { Features } from "./components/Features";
 import HowItWorks from "./components/HowItWorks";
 import DemoCTA from "./components/DemoCTA";
 import Footer from "./components/Footer";
@@ -10,9 +10,9 @@ function App() {
   return (
     <div className="min-h-screen bg-gray-950">
       <Navbar />
-      <main className="max-w-7xl mx-auto ">
+      <main className="max-w-screen mx-auto ">
         {/* Hyperspeed background */}
-        <div className="absolute inset-0 z-0 pointer-events-none -mt-96">
+        <div className="absolute -inset-y-28 inset-x-0 z-0 pointer-events-none ">
           <Hyperspeed />
           {/* Optional overlay to improve text contrast */}
           <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/70" />
