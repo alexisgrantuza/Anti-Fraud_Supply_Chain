@@ -2,6 +2,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
+import { Link } from "react-router-dom";
 import Fingerprint from "./icons/fingerprint";
 
 const navLinks = [
@@ -154,10 +155,11 @@ export default function Navbar() {
               onMouseLeave={handleMouseLeave}
             >
               <Fingerprint
+                key={isHovering ? "hovering" : "not-hovering"} // Add this key prop
                 fingerprintRef={fingerprintRef}
                 isHovering={isHovering}
               />
-              Get Started
+              <Link to="/login">Get Started</Link>
             </Button>
           </div>
 
