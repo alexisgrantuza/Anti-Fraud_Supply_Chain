@@ -16,15 +16,57 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
+model User {
+  id              String   @id @default(cuid())
+  walletAddress   String   @unique
+  nonce           String   // Random nonce for signature verification
+  role            UserRole @default(SUPPLIER)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  lastLoginAt     DateTime?
+  
+  // Profile information (optional)
+  name            String?
+  email           String?
+  phone           String?
+  organization    String?
+  
+  // Relations
+  supplier        Supplier?
+  sessions        Session[]
+  auditLogs       AuditLog[]
+  
+  @@map("users")
+}
+
+model Session {
+  id              String   @id @default(cuid())
+  userId          String
+  token           String   @unique
+  expiresAt       DateTime
+  createdAt       DateTime @default(now())
+  userAgent       String?
+  ipAddress       String?
+  
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@map("sessions")
+  @@index([userId])
+  @@index([token])
+}
+
 model Supplier {
   id              String   @id @default(cuid())
+  userId          String   @unique
   name            String
   licenseNumber   String   @unique
-  walletAddress   String   @unique
   isVerified      Boolean  @default(false)
+  verifiedAt      DateTime?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
   
+  user            User     @relation(fields: [userId], references: [id])
   batches         MaterialBatch[]
   
   @@map("suppliers")
@@ -93,6 +135,7 @@ model AuditLog {
   timestamp       DateTime @default(now())
   
   batch           MaterialBatch? @relation(fields: [entityId], references: [id])
+  user            User          @relation(fields: [userId], references: [id])
   
   @@map("audit_logs")
 }
@@ -111,4 +154,12 @@ enum DeliveryStatus {
   IN_TRANSIT
   DELIVERED
   CONFIRMED
+}
+
+
+enum UserRole {
+  ADMIN
+  SUPPLIER
+  INSPECTOR
+  PUBLIC
 }
