@@ -1,10 +1,10 @@
-import type { AxiosInstance, AxiosRequestConfig, AxiosResponse } from "axios";
-import axios from "axios";
+import axios, { type AxiosInstance } from "axios";
+import type { LoginResponse, User } from "../types/auth";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api/v2";
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api/v1";
 
-class ApiClient {
+class ApiService {
   private client: AxiosInstance;
 
   constructor() {
@@ -16,7 +16,7 @@ class ApiClient {
       },
     });
 
-    // Request interceptor to add auth token
+    // Request interceptor
     this.client.interceptors.request.use(
       (config) => {
         const token = localStorage.getItem("authToken");
@@ -28,13 +28,14 @@ class ApiClient {
       (error) => Promise.reject(error)
     );
 
-    // Response interceptor for error handling
+    // Response interceptor
     this.client.interceptors.response.use(
       (response) => response,
       (error) => {
         if (error.response?.status === 401) {
-          // Handle unauthorized access
+          // Clear auth data and redirect to login
           localStorage.removeItem("authToken");
+          localStorage.removeItem("user");
           window.location.href = "/login";
         }
         return Promise.reject(error);
@@ -43,43 +44,49 @@ class ApiClient {
   }
 
   // Auth endpoints
-  async login(walletAddress: string, signature: string) {
-    return this.client.post("/auth/login", { walletAddress, signature });
-  }
-
-  async getProfile() {
-    return this.client.get("/auth/profile");
-  }
-
-  // Batch endpoints
-  async getBatches(params?: any) {
-    return this.client.get("/batches", { params });
-  }
-
-  async createBatch(data: any) {
-    return this.client.post("/batches", data);
-  }
-
-  async getBatch(id: string) {
-    return this.client.get(`/batches/${id}`);
-  }
-
-  async verifyBatch(qrData: string) {
-    return this.client.post("/batches/verify", { qrData });
-  }
-
-  // File endpoints
-  async uploadFile(file: File, metadata?: any) {
-    const formData = new FormData();
-    formData.append("file", file);
-    if (metadata) {
-      formData.append("metadata", JSON.stringify(metadata));
-    }
-
-    return this.client.post("/files/upload", formData, {
-      headers: { "Content-Type": "multipart/form-data" },
+  async getNonce(
+    walletAddress: string
+  ): Promise<{ nonce: string; message: string }> {
+    const response = await this.client.get("/auth/nonce", {
+      params: { walletAddress },
     });
+    return response.data;
+  }
+
+  async login(
+    walletAddress: string,
+    signature: string
+  ): Promise<LoginResponse> {
+    const response = await this.client.post("/auth/login", {
+      walletAddress,
+      signature,
+    });
+    return response.data;
+  }
+
+  async getProfile(): Promise<User> {
+    const response = await this.client.get("/auth/profile");
+    return response.data;
+  }
+
+  async updateProfile(data: Partial<User>): Promise<User> {
+    const response = await this.client.put("/auth/profile", data);
+    return response.data;
+  }
+
+  async logout(): Promise<void> {
+    await this.client.post("/auth/logout");
+  }
+
+  async verifyToken(): Promise<{ valid: boolean; user: User }> {
+    const response = await this.client.get("/auth/verify");
+    return response.data;
+  }
+
+  async createSupplier(data: { name: string; licenseNumber: string }) {
+    const response = await this.client.post("/auth/supplier", data);
+    return response.data;
   }
 }
 
-export const apiClient = new ApiClient();
+export const apiService = new ApiService();
