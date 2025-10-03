@@ -1,25 +1,82 @@
 import { ethers, BrowserProvider } from "ethers";
 
+export type WalletType = "metamask" | "coinbase" | "walletconnect";
+
 export class Web3Service {
   private provider: BrowserProvider | null = null;
   private signer: ethers.JsonRpcSigner | null = null;
 
-  async connectWallet(): Promise<string> {
-    if (!window.ethereum) {
+  async connectWallet(wallet: WalletType = "metamask"): Promise<string> {
+    const anyWindow = window as any;
+    const ethereum = anyWindow?.ethereum;
+
+    // WalletConnect: not injected; fail early with specific guidance
+    if (wallet === "walletconnect") {
+      throw new Error(
+        "WalletConnect is not configured. Please add WalletConnect provider with a projectId to enable this option."
+      );
+    }
+
+    if (!ethereum) {
+      if (wallet === "coinbase") {
+        throw new Error("Coinbase Wallet is not installed");
+      }
+      // default/metaMask path
       throw new Error("MetaMask is not installed");
     }
 
-    try {
-      // Request account access
-      await window.ethereum.request({ method: "eth_requestAccounts" });
+    const providers: any[] = Array.isArray(ethereum?.providers)
+      ? ethereum.providers
+      : [ethereum].filter(Boolean);
 
-      this.provider = new ethers.BrowserProvider(window.ethereum);
+    const pickProvider = (type: WalletType) => {
+      if (type === "metamask") {
+        return (
+          providers.find((p) => p?.isMetaMask) ||
+          // fallback to single ethereum if it is metamask
+          (ethereum?.isMetaMask ? ethereum : null)
+        );
+      }
+      if (type === "coinbase") {
+        return (
+          providers.find((p) => p?.isCoinbaseWallet) ||
+          (ethereum?.isCoinbaseWallet ? ethereum : null)
+        );
+      }
+      if (type === "walletconnect") {
+        // WalletConnect is not typically injected. Requires provider setup.
+        return null;
+      }
+      return null;
+    };
+
+    const selectedProvider = pickProvider(wallet) || providers[0];
+
+    // If we still didn't get MetaMask explicitly and Coinbase is present, surface a clearer error
+    if (wallet === "metamask" && !selectedProvider?.isMetaMask && (ethereum?.isCoinbaseWallet || providers.some((p) => p?.isCoinbaseWallet))) {
+      // Still proceed, but inform the caller clearly that MetaMask wasn't found
+      // Caller handles messaging based on error contents
+      // However, if you want to hard-require MetaMask, uncomment the next line:
+      // throw new Error("MetaMask provider not found. Please enable MetaMask or disable other wallet extensions.");
+    }
+
+    if (wallet === "coinbase" && !selectedProvider?.isCoinbaseWallet) {
+      throw new Error("Coinbase Wallet provider not found. Please install/enable Coinbase Wallet extension.");
+    }
+
+    // walletconnect handled earlier
+
+    try {
+      // Request account access using the chosen provider
+      await selectedProvider.request({ method: "eth_requestAccounts" });
+
+      this.provider = new ethers.BrowserProvider(selectedProvider);
       this.signer = await this.provider.getSigner();
 
       const address = await this.signer.getAddress();
       return address;
     } catch (error: any) {
-      throw new Error(`Failed to connect wallet: ${error.message}`);
+      throw new Error(`Failed to connect wallet: ${error?.message || String(error)}`);
     }
   }
 

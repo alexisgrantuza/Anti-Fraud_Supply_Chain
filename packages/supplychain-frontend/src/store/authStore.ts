@@ -2,10 +2,10 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { User, AuthState } from "../types/auth";
 import { apiService } from "../services/api";
-import { web3Service } from "../services/web3";
+import { web3Service, type WalletType } from "../services/web3";
 
 interface AuthStore extends AuthState {
-  login: () => Promise<void>;
+  login: (wallet?: WalletType) => Promise<void>;
   logout: () => void;
   loadUser: () => Promise<void>;
   updateUser: (user: User) => void;
@@ -20,12 +20,12 @@ export const useAuthStore = create<AuthStore>()(
       isAuthenticated: false,
       isLoading: false,
 
-      login: async () => {
+      login: async (wallet: WalletType | undefined) => {
         try {
           set({ isLoading: true });
 
           // Step 1: Connect wallet
-          const walletAddress = await web3Service.connectWallet();
+          const walletAddress = await web3Service.connectWallet(wallet);
 
           // Step 2: Get nonce from backend
           const { message } = await apiService.getNonce(walletAddress);

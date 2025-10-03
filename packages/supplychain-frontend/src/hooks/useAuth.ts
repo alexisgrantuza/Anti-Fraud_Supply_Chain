@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useAuthStore } from "../store/authStore";
+import type { WalletType } from "../services/web3";
 
 export const useAuth = () => {
   const { user, token, isAuthenticated, isLoading, login, logout, loadUser } =
@@ -17,7 +18,7 @@ export const useAuth = () => {
     token,
     isAuthenticated,
     isLoading,
-    login,
+    login: (wallet?: WalletType) => login(wallet),
     logout,
     hasRole: (role: string) => user?.role === role,
     isAdmin: user?.role === "ADMIN",

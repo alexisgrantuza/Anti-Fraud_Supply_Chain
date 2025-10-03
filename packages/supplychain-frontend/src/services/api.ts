@@ -2,7 +2,7 @@ import axios, { type AxiosInstance } from "axios";
 import type { LoginResponse, User } from "../types/auth";
 
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api/v1";
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api/v2";
 
 class ApiService {
   private client: AxiosInstance;
