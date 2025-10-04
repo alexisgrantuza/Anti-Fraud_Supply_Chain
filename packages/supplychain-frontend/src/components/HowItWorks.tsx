@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
 import { Package, QrCode, CheckCircle } from "lucide-react";
 import InView from "@/components/common/InView";

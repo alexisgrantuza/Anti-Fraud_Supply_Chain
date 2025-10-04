@@ -2,7 +2,8 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { User, AuthState } from "../types/auth";
 import { apiService } from "../services/api";
-import { web3Service, type WalletType } from "../services/web3";
+import { web3Service } from "../services/web3";
+import type { WalletType } from "../types/web3";
 
 interface AuthStore extends AuthState {
   login: (wallet?: WalletType) => Promise<void>;

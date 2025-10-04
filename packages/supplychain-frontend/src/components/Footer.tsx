@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import InView from "@/components/common/InView";
 import { Github, Twitter, Linkedin, Mail, QrCode } from "lucide-react";
 

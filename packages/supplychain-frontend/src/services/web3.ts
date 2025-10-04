@@ -1,6 +1,5 @@
 import { ethers, BrowserProvider } from "ethers";
-
-export type WalletType = "metamask" | "coinbase";
+import type { WalletType } from "../types/web3";
 
 export class Web3Service {
   private provider: BrowserProvider | null = null;
@@ -41,16 +40,11 @@ export class Web3Service {
 
     const selectedProvider = pickProvider(wallet) || providers[0];
 
-    // If we still didn't get MetaMask explicitly and Coinbase is present, surface a clearer error
-    if (
-      wallet === "metamask" &&
-      !selectedProvider?.isMetaMask &&
-      (ethereum?.isCoinbaseWallet || providers.some((p) => p?.isCoinbaseWallet))
-    ) {
-      // Still proceed, but inform the caller clearly that MetaMask wasn't found
-      // Caller handles messaging based on error contents
-      // However, if you want to hard-require MetaMask, uncomment the next line:
-      // throw new Error("MetaMask provider not found. Please enable MetaMask or disable other wallet extensions.");
+    // Check if the requested wallet provider is available
+    if (wallet === "metamask" && !selectedProvider?.isMetaMask) {
+      throw new Error(
+        "MetaMask provider not found. Please install MetaMask or disable other wallet extensions."
+      );
     }
 
     if (wallet === "coinbase" && !selectedProvider?.isCoinbaseWallet) {

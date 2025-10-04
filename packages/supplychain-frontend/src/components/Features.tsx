@@ -1,7 +1,7 @@
 "use client";
 import { Shield, FileCheck, QrCode, Building, TestTube } from "lucide-react";
 import { GlowingEffect } from "@/components/ui/glowing-effect";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 export function Features() {
   return (

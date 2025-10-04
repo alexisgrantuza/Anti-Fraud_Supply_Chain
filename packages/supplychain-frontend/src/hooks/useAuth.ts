@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useAuthStore } from "../store/authStore";
-import type { WalletType } from "../services/web3";
+import type { WalletType } from "../types/web3";
 
 export const useAuth = () => {
   const { user, token, isAuthenticated, isLoading, login, logout, loadUser } =
