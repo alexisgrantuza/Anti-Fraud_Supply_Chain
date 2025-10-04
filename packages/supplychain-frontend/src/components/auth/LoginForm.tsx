@@ -33,7 +33,7 @@ interface Stat {
   color: string;
 }
 
-type WalletType = "metamask" | "walletconnect" | "coinbase" | null;
+type WalletType = "metamask" | "coinbase" | null;
 
 interface WalletOption {
   id: WalletType;
@@ -54,12 +54,6 @@ export const LoginForm: React.FC = () => {
       id: "metamask",
       name: "MetaMask",
       logo: "https://upload.wikimedia.org/wikipedia/commons/3/36/MetaMask_Fox.svg",
-      enabled: true,
-    },
-    {
-      id: "walletconnect",
-      name: "WalletConnect",
-      logo: "https://upload.wikimedia.org/wikipedia/commons/1/13/Walletconnect-logo.png",
       enabled: true,
     },
     {
@@ -279,14 +273,14 @@ export const LoginForm: React.FC = () => {
                 <label className="text-sm font-medium text-gray-300 block">
                   Select Wallet
                 </label>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-2 gap-3">
                   {walletOptions.map((wallet) => (
                     <button
                       key={wallet.id}
                       onClick={() => handleWalletSelect(wallet.id)}
                       disabled={!wallet.enabled}
                       className={`
-                        relative flex flex-col items-center justify-center p-4 border rounded-lg transition-all
+                        relative flex flex-col items-center justify-center p-4 border rounded-lg transition-all cursor-pointer
                         ${
                           selectedWallet === wallet.id
                             ? "border-orange-600 bg-orange-950/30 shadow-lg shadow-orange-500/20"

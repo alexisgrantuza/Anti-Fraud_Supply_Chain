@@ -98,9 +98,9 @@ export default function HowItWorksBeam() {
           duration={0.7}
           className="text-center mb-8 md:mb-12"
         >
-          <h2 className="text-3xl md:text-6xl font-light text-white mb-2">
-            How it 
-            <span className="font-light text-orange-500"> works</span>
+          <h2 className="text-4xl md:text-6xl font-light text-white mb-2">
+            How it
+            <span className="font-normal text-orange-500"> works</span>
           </h2>
           <p className="text-lg text-gray-300 max-w-2xl mx-auto">
             Simple, secure, and transparent supply chain tracking in three easy

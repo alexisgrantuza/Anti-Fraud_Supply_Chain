@@ -1,6 +1,6 @@
 import { ethers, BrowserProvider } from "ethers";
 
-export type WalletType = "metamask" | "coinbase" | "walletconnect";
+export type WalletType = "metamask" | "coinbase";
 
 export class Web3Service {
   private provider: BrowserProvider | null = null;
@@ -9,13 +9,6 @@ export class Web3Service {
   async connectWallet(wallet: WalletType = "metamask"): Promise<string> {
     const anyWindow = window as any;
     const ethereum = anyWindow?.ethereum;
-
-    // WalletConnect: not injected; fail early with specific guidance
-    if (wallet === "walletconnect") {
-      throw new Error(
-        "WalletConnect is not configured. Please add WalletConnect provider with a projectId to enable this option."
-      );
-    }
 
     if (!ethereum) {
       if (wallet === "coinbase") {
@@ -43,17 +36,17 @@ export class Web3Service {
           (ethereum?.isCoinbaseWallet ? ethereum : null)
         );
       }
-      if (type === "walletconnect") {
-        // WalletConnect is not typically injected. Requires provider setup.
-        return null;
-      }
       return null;
     };
 
     const selectedProvider = pickProvider(wallet) || providers[0];
 
     // If we still didn't get MetaMask explicitly and Coinbase is present, surface a clearer error
-    if (wallet === "metamask" && !selectedProvider?.isMetaMask && (ethereum?.isCoinbaseWallet || providers.some((p) => p?.isCoinbaseWallet))) {
+    if (
+      wallet === "metamask" &&
+      !selectedProvider?.isMetaMask &&
+      (ethereum?.isCoinbaseWallet || providers.some((p) => p?.isCoinbaseWallet))
+    ) {
       // Still proceed, but inform the caller clearly that MetaMask wasn't found
       // Caller handles messaging based on error contents
       // However, if you want to hard-require MetaMask, uncomment the next line:
@@ -61,7 +54,9 @@ export class Web3Service {
     }
 
     if (wallet === "coinbase" && !selectedProvider?.isCoinbaseWallet) {
-      throw new Error("Coinbase Wallet provider not found. Please install/enable Coinbase Wallet extension.");
+      throw new Error(
+        "Coinbase Wallet provider not found. Please install/enable Coinbase Wallet extension."
+      );
     }
 
     // walletconnect handled earlier
@@ -76,7 +71,9 @@ export class Web3Service {
       const address = await this.signer.getAddress();
       return address;
     } catch (error: any) {
-      throw new Error(`Failed to connect wallet: ${error?.message || String(error)}`);
+      throw new Error(
+        `Failed to connect wallet: ${error?.message || String(error)}`
+      );
     }
   }
 
