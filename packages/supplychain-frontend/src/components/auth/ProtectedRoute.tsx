@@ -1,35 +1,43 @@
 import React from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth";
+import { useAuthStore } from "../../store/authStore";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
   requiredRole?: string[];
 }
 
+/**
+ * ProtectedRoute Component
+ * Uses Zustand store for client-side authentication state
+ * Redirects to login if not authenticated
+ * Shows loading state while checking authentication
+ */
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
   requiredRole,
 }) => {
-  const { isAuthenticated, isLoading, user } = useAuth();
+  const { isAuthenticated, isLoading, user } = useAuthStore();
   const location = useLocation();
 
+  // Show loading spinner while checking authentication status
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading...</p>
         </div>
       </div>
     );
   }
 
+  // Redirect to login if not authenticated
   if (!isAuthenticated) {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Check role if required
+  // Check role-based access if required
   if (requiredRole && user && !requiredRole.includes(user.role)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -44,9 +52,12 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           <p className="text-sm text-gray-500">
             Required role: {requiredRole.join(" or ")}
           </p>
+          <p className="text-sm text-gray-500 mt-2">
+            Your role: {user.role}
+          </p>
           <button
             onClick={() => window.history.back()}
-            className="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2 rounded-lg"
+            className="mt-6 bg-orange-600 hover:bg-orange-700 text-white px-6 py-2 rounded-lg transition-colors"
           >
             Go Back
           </button>
@@ -55,5 +66,6 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     );
   }
 
+  // User is authenticated and has required role
   return <>{children}</>;
 };

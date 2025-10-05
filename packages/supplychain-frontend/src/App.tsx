@@ -1,11 +1,16 @@
-import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useAuthStore } from "./store/authStore";
 
+// Auth Components (using Zustand for client-side state)
+import {
+  LoginForm,
+  ProtectedRoute,
+  PublicRoute,
+  RouteGuard,
+} from "./components/auth";
+
 // Pages
-import { LoginForm } from "./components/auth/LoginForm";
-import { ProtectedRoute } from "./components/auth/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home";
 // import { SupplierPortal } from "./pages/SupplierPortal";
@@ -22,65 +27,70 @@ const queryClient = new QueryClient({
 });
 
 function App() {
-  const { loadUser, isAuthenticated } = useAuthStore();
-
-  useEffect(() => {
-    loadUser();
-  }, [loadUser]);
+  const { isAuthenticated } = useAuthStore();
 
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Routes>
-          {/* Public routes */}
-          <Route path="/login" element={<LoginForm />} />
-          {/* <Route path="/verify/:batchId?" element={<PublicVerification />} /> */}
+        {/* RouteGuard: Global middleware using Zustand for auth state */}
+        <RouteGuard>
+          <Routes>
+            {/* Public routes - redirect to dashboard if authenticated */}
+            <Route
+              path="/login"
+              element={
+                <PublicRoute>
+                  <LoginForm />
+                </PublicRoute>
+              }
+            />
+            {/* <Route path="/verify/:batchId?" element={<PublicVerification />} /> */}
 
-          {/* Protected routes */}
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
+            {/* Protected routes - require authentication */}
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route path="/" element={<Home />} />
+            {/* Role-based protected routes */}
+            {/* <Route
+              path="/supplier/*"
+              element={
+                <ProtectedRoute requiredRole={["ADMIN", "SUPPLIER"]}>
+                  <SupplierPortal />
+                </ProtectedRoute>
+              }
+            /> */}
 
-          {/* <Route
-            path="/supplier/*"
-            element={
-              <ProtectedRoute requiredRole={["ADMIN", "SUPPLIER"]}>
-                <SupplierPortal />
-              </ProtectedRoute>
-            }
-          /> */}
+            {/* <Route
+              path="/inspector/*"
+              element={
+                <ProtectedRoute requiredRole={["ADMIN", "INSPECTOR"]}>
+                  <InspectorPortal />
+                </ProtectedRoute>
+              }
+            /> */}
 
-          {/* <Route
-            path="/inspector/*"
-            element={
-              <ProtectedRoute requiredRole={["ADMIN", "INSPECTOR"]}>
-                <InspectorPortal />
-              </ProtectedRoute>
-            }
-          /> */}
+            {/* Home/Root route - conditional redirect */}
+            <Route
+              path="/"
+              element={
+                isAuthenticated ? (
+                  <Navigate to="/dashboard" replace />
+                ) : (
+                  <Home />
+                )
+              }
+            />
 
-          {/* Root redirect */}
-          <Route
-            path="/"
-            element={
-              isAuthenticated ? (
-                <Navigate to="/dashboard" replace />
-              ) : (
-                <Navigate to="/" replace />
-              )
-            }
-          />
-
-          {/* 404 */}
-          <Route path="*" element={<div>404 - Page Not Found</div>} />
-        </Routes>
+            {/* 404 */}
+            <Route path="*" element={<div>404 - Page Not Found</div>} />
+          </Routes>
+        </RouteGuard>
       </BrowserRouter>
     </QueryClientProvider>
   );

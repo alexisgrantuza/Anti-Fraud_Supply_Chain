@@ -2,13 +2,7 @@ import React, { useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { motion } from "motion/react";
-import {
-  Shield,
-  Wallet,
-  AlertCircle,
-  Info,
-  ArrowRight,
-} from "lucide-react";
+import { Shield, Wallet, AlertCircle, Info, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -20,13 +14,12 @@ import {
 } from "@/components/ui/dialog";
 import { Meteors } from "../ui/meteors";
 import { WalletSelector } from "./WalletSelector";
-import { WALLET_OPTIONS, LOGIN_FEATURES, LOGIN_STATS } from "../../constants/loginData";
+import {
+  WALLET_OPTIONS,
+  LOGIN_FEATURES,
+  LOGIN_STATS,
+} from "../../constants/loginData";
 import type { WalletType } from "../../types/web3";
-
-
-
-
-
 
 export const LoginForm: React.FC = () => {
   const navigate = useNavigate();
