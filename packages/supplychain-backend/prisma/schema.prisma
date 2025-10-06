@@ -75,10 +75,16 @@ model Supplier {
 model MaterialBatch {
   id              String      @id @default(cuid())
   supplierId      String
+  batchNumber     String
+  productionDate  DateTime
+  materialSpec    String
   materialType    String
   quantity        Int
   testResults     Json?
   certificateHash String?
+  certificateUrls String[]
+  batchHash       String
+  onChainBatchId  Int?
   blockchainTx    String?
   qrCode          String      @unique
   status          BatchStatus @default(REGISTERED)
@@ -91,6 +97,8 @@ model MaterialBatch {
   auditLogs       AuditLog[]
   
   @@map("material_batches")
+  @@index([createdAt])
+  @@unique([supplierId, batchNumber])
 }
 
 model Delivery {
