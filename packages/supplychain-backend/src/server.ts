@@ -48,7 +48,7 @@ app.get("/health", async (req, res) => {
 
 // Routes
 app.use("/api/v2/auth", authRoutes);
-// app.use("/api/v2/batches", batchRoutes);
+app.use("/api/v2/batches", batchRoutes);
 
 // Error handling
 // app.use(errorHandler);
