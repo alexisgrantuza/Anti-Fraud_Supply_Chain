@@ -26,7 +26,7 @@ export class AuthService {
         data: {
           walletAddress: normalizedAddress,
           nonce,
-          role: UserRole.PUBLIC, // Default role
+          role: UserRole.SUPPLIER, // Default role
         },
       });
     } else {
