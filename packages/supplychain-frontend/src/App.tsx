@@ -13,6 +13,8 @@ import {
 // Pages
 import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home";
+import SupplierBatchCreate from "./pages/SupplierBatchCreate";
+import DeliveryScan from "./pages/DeliveryScan";
 // import { SupplierPortal } from "./pages/SupplierPortal";
 // import { InspectorPortal } from "./pages/InspectorPortal";
 // import { PublicVerification } from "./pages/PublicVerification";
@@ -32,10 +34,8 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        {/* RouteGuard: Global middleware using Zustand for auth state */}
         <RouteGuard>
           <Routes>
-            {/* Public routes - redirect to dashboard if authenticated */}
             <Route
               path="/login"
               element={
@@ -44,9 +44,7 @@ function App() {
                 </PublicRoute>
               }
             />
-            {/* <Route path="/verify/:batchId?" element={<PublicVerification />} /> */}
 
-            {/* Protected routes - require authentication */}
             <Route
               path="/dashboard"
               element={
@@ -57,14 +55,23 @@ function App() {
             />
 
             {/* Role-based protected routes */}
-            {/* <Route
-              path="/supplier/*"
+            <Route
+              path="/supplier/batches/new"
               element={
                 <ProtectedRoute requiredRole={["ADMIN", "SUPPLIER"]}>
-                  <SupplierPortal />
+                  <SupplierBatchCreate />
                 </ProtectedRoute>
               }
-            /> */}
+            />
+
+            <Route
+              path="/scan"
+              element={
+                <ProtectedRoute>
+                  <DeliveryScan />
+                </ProtectedRoute>
+              }
+            />
 
             {/* <Route
               path="/inspector/*"
@@ -97,3 +104,4 @@ function App() {
 }
 
 export default App;
+
