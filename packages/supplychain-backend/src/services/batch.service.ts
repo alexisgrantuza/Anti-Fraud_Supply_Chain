@@ -37,6 +37,8 @@ export class BatchService {
         m.readFileSync(f.localPath)
       );
       const fileHash = sha256Hex(fileBuffer);
+      console.log("JOBILLEEEEE");
+      
       const { ipfsHash, gatewayUrl } = await this.files.uploadToPinata(f);
       uploaded.push({
         name: f.name,
@@ -61,6 +63,8 @@ export class BatchService {
       })),
     };
 
+    console.log(meta);
+
     const normalized = stableStringify(meta);
     const batchHashHex = "0x" + sha256Hex(Buffer.from(normalized, "utf8"));
 
@@ -70,6 +74,8 @@ export class BatchService {
       batchHashHex
     );
 
+    console.log(batchId);
+
     // 4) Generate a QR code payload (public verification URL placeholder)
     const publicBase =
       process.env.PUBLIC_VERIFY_BASE_URL || "https://example.com/verify";
@@ -78,6 +84,8 @@ export class BatchService {
       margin: 1,
       scale: 6,
     });
+
+    console.log(qrDataUrl);
 
     // 5) Persist to DB
     const created = await this.prisma.materialBatch.create({
