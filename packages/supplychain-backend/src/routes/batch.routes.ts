@@ -15,4 +15,11 @@ router.post(
   batchController.create.bind(batchController)
 );
 
+// Delivery confirmation via QR payload
+router.post(
+  "/:onChainBatchId/delivery",
+  authenticate,
+  batchController.confirmDelivery.bind(batchController)
+);
+
 export default router;
