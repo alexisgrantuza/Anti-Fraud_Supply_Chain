@@ -44,7 +44,6 @@ export class FileService {
       {
         headers: {
           Authorization: `Bearer ${this.pinataJwt}`,
-          ...form.getHeaders(),
         },
         maxBodyLength: Infinity,
         maxContentLength: Infinity,
