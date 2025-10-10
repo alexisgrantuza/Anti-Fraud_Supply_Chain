@@ -10,7 +10,7 @@ class ApiService {
   constructor() {
     this.client = axios.create({
       baseURL: API_BASE_URL,
-      timeout: 10000,
+      timeout: Infinity,
       headers: {
         "Content-Type": "application/json",
       },
@@ -33,7 +33,6 @@ class ApiService {
       (response) => response,
       (error) => {
         if (error.response?.status === 401) {
-          // Clear auth data and redirect to login
           localStorage.removeItem("authToken");
           localStorage.removeItem("user");
           window.location.href = "/login";
@@ -86,6 +85,40 @@ class ApiService {
   async createSupplier(data: { name: string; licenseNumber: string }) {
     const response = await this.client.post("/auth/supplier", data);
     return response.data;
+  }
+
+  // Batches
+  async createBatch(form: FormData) {
+    // Override content-type for multipart
+    const response = await this.client.post("/batches", form, {
+      headers: { "Content-Type": "multipart/form-data" },
+      maxBodyLength: Infinity,
+    });
+    return response.data as {
+      id: string;
+      onChainBatchId: number;
+      blockchainTx: string;
+      batchHash: string;
+      qrCode: string; // data URL
+      verifyUrl?: string;
+    };
+  }
+
+  async confirmDelivery(
+    onChainBatchId: number,
+    data: { recipientName: string; recipientAddress: string; evidence?: any }
+  ) {
+    const response = await this.client.post(
+      `/batches/${onChainBatchId}/delivery`,
+      data
+    );
+    return response.data as {
+      success: boolean;
+      txHash: string;
+      deliveryHash: string;
+      delivery: any;
+      batch: any;
+    };
   }
 }
 
