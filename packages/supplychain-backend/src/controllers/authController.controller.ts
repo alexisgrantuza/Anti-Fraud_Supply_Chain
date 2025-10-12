@@ -28,6 +28,16 @@ const createSupplierSchema = z.object({
   licenseNumber: z.string().min(1, "License number is required"),
 });
 
+const completeOnboardingSchema = z.object({
+  name: z.string().min(1).optional(),
+  email: z.string().email().optional(),
+  phone: z.string().optional(),
+  organization: z.string().min(1).optional(),
+  roleChoice: z.enum(["SUPPLIER", "INSPECTOR", "PUBLIC"]).optional(),
+  supplierName: z.string().min(1).optional(),
+  supplierLicenseNumber: z.string().min(1).optional(),
+});
+
 export class AuthController {
   // GET /api/v2/auth/nonce
   async getNonce(req: Request, res: Response) {
@@ -146,6 +156,34 @@ export class AuthController {
       });
     } catch (error: any) {
       res.status(401).json({ error: error.message });
+    }
+  }
+
+  async getOnboardingStatus(req: Request, res: Response) {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+      const result = await authService.getOnboardingStatus(req.user.userId);
+      res.json(result);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  }
+
+  async completeOnboarding(req: Request, res: Response) {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ error: "Not authenticated" });
+      }
+      const data = completeOnboardingSchema.parse(req.body);
+      const updated = await authService.completeOnboarding(
+        req.user.userId,
+        data
+      );
+      res.json(updated);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
     }
   }
 }
