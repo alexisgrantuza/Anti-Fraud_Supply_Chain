@@ -15,6 +15,7 @@ import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home";
 import SupplierBatchCreate from "./pages/SupplierBatchCreate";
 import DeliveryScan from "./pages/DeliveryScan";
+import OnBoarding from "./pages/onBoarding/OnBoarding";
 // import { SupplierPortal } from "./pages/SupplierPortal";
 // import { InspectorPortal } from "./pages/InspectorPortal";
 // import { PublicVerification } from "./pages/PublicVerification";
@@ -41,6 +42,15 @@ function App() {
               element={
                 <PublicRoute>
                   <LoginForm />
+                </PublicRoute>
+              }
+            />
+
+            <Route
+              path="/onboarding"
+              element={
+                <PublicRoute>
+                  <OnBoarding />
                 </PublicRoute>
               }
             />
@@ -104,4 +114,3 @@ function App() {
 }
 
 export default App;
-

@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, CheckCircle } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export function NavigationFooter({
   currentStep,
@@ -45,7 +46,7 @@ export function NavigationFooter({
             </>
           ) : (
             <>
-              Complete Setup
+              <Link to="/dashboard">Complete Setup</Link>
               <CheckCircle className="w-5 h-5 ml-2" />
             </>
           )}
