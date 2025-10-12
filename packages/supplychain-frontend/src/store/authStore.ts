@@ -6,11 +6,22 @@ import { web3Service } from "../services/web3";
 import type { WalletType } from "../types/web3";
 
 interface AuthStore extends AuthState {
+  needsOnboarding: boolean;
   login: (wallet?: WalletType) => Promise<void>;
   logout: () => void;
   loadUser: () => Promise<void>;
   updateUser: (user: User) => void;
   setLoading: (loading: boolean) => void;
+  fetchOnboardingStatus: () => Promise<void>;
+  completeOnboarding: (data: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    organization?: string;
+    roleChoice?: "SUPPLIER" | "INSPECTOR" | "PUBLIC";
+    supplierName?: string;
+    supplierLicenseNumber?: string;
+  }) => Promise<void>;
 }
 
 export const useAuthStore = create<AuthStore>()(
@@ -20,6 +31,7 @@ export const useAuthStore = create<AuthStore>()(
       token: null,
       isAuthenticated: false,
       isLoading: false,
+      needsOnboarding: false,
 
       login: async (wallet: WalletType | undefined) => {
         try {
@@ -49,6 +61,8 @@ export const useAuthStore = create<AuthStore>()(
             isAuthenticated: true,
             isLoading: false,
           });
+
+          await get().fetchOnboardingStatus();
         } catch (error: any) {
           console.error("Login failed:", error);
           set({ isLoading: false });
@@ -68,6 +82,7 @@ export const useAuthStore = create<AuthStore>()(
             user: null,
             token: null,
             isAuthenticated: false,
+            needsOnboarding: false,
           });
         }
       },
@@ -75,7 +90,7 @@ export const useAuthStore = create<AuthStore>()(
       loadUser: async () => {
         const token = localStorage.getItem("authToken");
         if (!token) {
-          set({ isAuthenticated: false, isLoading: false });
+          set({ isAuthenticated: false, isLoading: false, needsOnboarding: false });
           return;
         }
 
@@ -88,6 +103,7 @@ export const useAuthStore = create<AuthStore>()(
             isAuthenticated: true,
             isLoading: false,
           });
+          await get().fetchOnboardingStatus();
         } catch (error) {
           console.error("Failed to load user:", error);
           localStorage.removeItem("authToken");
@@ -96,6 +112,7 @@ export const useAuthStore = create<AuthStore>()(
             token: null,
             isAuthenticated: false,
             isLoading: false,
+            needsOnboarding: false,
           });
         }
       },
@@ -107,6 +124,20 @@ export const useAuthStore = create<AuthStore>()(
       setLoading: (loading: boolean) => {
         set({ isLoading: loading });
       },
+
+      fetchOnboardingStatus: async () => {
+        try {
+          const res = await apiService.getOnboardingStatus();
+          set({ needsOnboarding: res.needsOnboarding, user: res.user });
+        } catch (e) {
+          console.error("Failed to fetch onboarding status", e);
+        }
+      },
+
+      completeOnboarding: async (data) => {
+        const updated = await apiService.completeOnboarding(data);
+        set({ user: updated, needsOnboarding: false });
+      },
     }),
     {
       name: "auth-storage",
@@ -114,6 +145,7 @@ export const useAuthStore = create<AuthStore>()(
         token: state.token,
         user: state.user,
         isAuthenticated: state.isAuthenticated,
+        needsOnboarding: state.needsOnboarding,
       }),
     }
   )

@@ -5,15 +5,71 @@ export class Web3Service {
   private provider: BrowserProvider | null = null;
   private signer: ethers.JsonRpcSigner | null = null;
 
+  private isMobile(): boolean {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+      navigator.userAgent
+    );
+  }
+
+  private openCoinbaseMobile() {
+    const dappUrl = window.location.href;
+    const encodedUrl = encodeURIComponent(dappUrl);
+
+    // Coinbase Wallet deep link for mobile
+    const deepLink = `https://go.cb-w.com/dapp?cb_url=${encodedUrl}`;
+
+    window.location.href = deepLink;
+  }
+
+  private openMetaMaskMobile() {
+    const dappUrl = window.location.href;
+
+    // MetaMask deep link for mobile
+    const deepLink = `https://metamask.app.link/dapp/${dappUrl.replace(
+      /^https?:\/\//,
+      ""
+    )}`;
+
+    window.location.href = deepLink;
+  }
+
   async connectWallet(wallet: WalletType = "metamask"): Promise<string> {
     const anyWindow = window as any;
     const ethereum = anyWindow?.ethereum;
 
+    // Handle mobile Coinbase Wallet
+    if (wallet === "coinbase" && this.isMobile()) {
+      if (!ethereum?.isCoinbaseWallet) {
+        // Open Coinbase Wallet app on mobile
+        this.openCoinbaseMobile();
+        throw new Error(
+          "Redirecting to Coinbase Wallet app. Please approve the connection there."
+        );
+      }
+    }
+
+    // Handle mobile MetaMask
+    if (wallet === "metamask" && this.isMobile()) {
+      if (!ethereum?.isMetaMask) {
+        // Open MetaMask app on mobile
+        this.openMetaMaskMobile();
+        throw new Error(
+          "Redirecting to MetaMask app. Please approve the connection there."
+        );
+      }
+    }
+
     if (!ethereum) {
       if (wallet === "coinbase") {
+        if (this.isMobile()) {
+          this.openCoinbaseMobile();
+        }
         throw new Error("Coinbase Wallet is not installed");
       }
       // default/metaMask path
+      if (this.isMobile()) {
+        this.openMetaMaskMobile();
+      }
       throw new Error("MetaMask is not installed");
     }
 
@@ -42,12 +98,18 @@ export class Web3Service {
 
     // Check if the requested wallet provider is available
     if (wallet === "metamask" && !selectedProvider?.isMetaMask) {
+      if (this.isMobile()) {
+        this.openMetaMaskMobile();
+      }
       throw new Error(
         "MetaMask provider not found. Please install MetaMask or disable other wallet extensions."
       );
     }
 
     if (wallet === "coinbase" && !selectedProvider?.isCoinbaseWallet) {
+      if (this.isMobile()) {
+        this.openCoinbaseMobile();
+      }
       throw new Error(
         "Coinbase Wallet provider not found. Please install/enable Coinbase Wallet extension."
       );

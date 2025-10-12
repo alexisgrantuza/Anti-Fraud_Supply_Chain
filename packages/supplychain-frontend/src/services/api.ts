@@ -1,8 +1,7 @@
 import axios, { type AxiosInstance } from "axios";
 import type { LoginResponse, User } from "../types/auth";
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:3001/api/v2";
+const API_BASE_URL = "http://192.168.0.105:3001/api/v2";
 
 class ApiService {
   private client: AxiosInstance;
@@ -87,7 +86,24 @@ class ApiService {
     return response.data;
   }
 
-  // Batches
+  async getOnboardingStatus(): Promise<{ needsOnboarding: boolean; user: User }> {
+    const response = await this.client.get("/auth/onboarding/status");
+    return response.data;
+  }
+
+  async completeOnboarding(data: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    organization?: string;
+    roleChoice?: "SUPPLIER" | "INSPECTOR" | "PUBLIC";
+    supplierName?: string;
+    supplierLicenseNumber?: string;
+  }): Promise<User> {
+    const response = await this.client.post("/auth/onboarding/complete", data);
+    return response.data;
+  }
+
   async createBatch(form: FormData) {
     // Override content-type for multipart
     const response = await this.client.post("/batches", form, {
