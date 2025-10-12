@@ -31,4 +31,15 @@ router.post(
 );
 router.get("/verify", authenticate, authController.verify.bind(authController));
 
+router.get(
+  "/onboarding/status",
+  authenticate,
+  authController.getOnboardingStatus.bind(authController)
+);
+router.post(
+  "/onboarding/complete",
+  authenticate,
+  authController.completeOnboarding.bind(authController)
+);
+
 export default router;
