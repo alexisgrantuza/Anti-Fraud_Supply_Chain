@@ -211,6 +211,70 @@ export class AuthService {
       },
     });
   }
+
+  async getOnboardingStatus(userId: string) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { supplier: true },
+    });
+    if (!user) throw new Error("User not found");
+    const needsOnboarding = !user.name || !user.organization || !user.email;
+    return { needsOnboarding, user: {
+      id: user.id,
+      walletAddress: user.walletAddress,
+      role: user.role,
+      name: user.name ?? undefined,
+      email: user.email ?? undefined,
+      organization: user.organization ?? undefined,
+      supplier: user.supplier ?? null,
+      createdAt: user.createdAt,
+      lastLoginAt: user.lastLoginAt ?? undefined,
+    }};
+  }
+
+  async completeOnboarding(userId: string, data: {
+    name?: string;
+    email?: string;
+    phone?: string;
+    organization?: string;
+    roleChoice?: "SUPPLIER" | "INSPECTOR" | "PUBLIC";
+    supplierName?: string;
+    supplierLicenseNumber?: string;
+  }) {
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        organization: data.organization,
+        role: data.roleChoice ? (data.roleChoice as UserRole) : undefined,
+      },
+      include: { supplier: true },
+    });
+
+    if (
+      data.roleChoice === "SUPPLIER" &&
+      !updatedUser.supplier &&
+      data.supplierName &&
+      data.supplierLicenseNumber
+    ) {
+      await prisma.supplier.create({
+        data: {
+          userId,
+          name: data.supplierName,
+          licenseNumber: data.supplierLicenseNumber,
+        },
+      });
+    }
+
+    const finalUser = await prisma.user.findUnique({
+      where: { id: userId },
+      include: { supplier: true },
+    });
+
+    return finalUser;
+  }
 }
 
 export const authService = new AuthService();
