@@ -1,5 +1,5 @@
 import React from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
 
 interface PublicRouteProps {
@@ -18,6 +18,7 @@ export const PublicRoute: React.FC<PublicRouteProps> = ({
   redirectTo = "/dashboard",
 }) => {
   const { isAuthenticated, isLoading, needsOnboarding } = useAuthStore();
+  const location = useLocation();
 
   // Show loading spinner while checking authentication status
   if (isLoading) {
@@ -33,7 +34,13 @@ export const PublicRoute: React.FC<PublicRouteProps> = ({
 
   // Redirect authenticated users appropriately
   if (isAuthenticated) {
-    if (needsOnboarding) return <Navigate to="/onboarding" replace />;
+    if (needsOnboarding) {
+      // If already on /onboarding, allow rendering the onboarding page
+      if (location.pathname === "/onboarding") {
+        return <>{children}</>;
+      }
+      return <Navigate to="/onboarding" replace />;
+    }
     return <Navigate to={redirectTo} replace />;
   }
 
