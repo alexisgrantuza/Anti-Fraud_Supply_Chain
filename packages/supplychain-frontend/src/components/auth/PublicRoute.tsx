@@ -17,7 +17,7 @@ export const PublicRoute: React.FC<PublicRouteProps> = ({
   children,
   redirectTo = "/dashboard",
 }) => {
-  const { isAuthenticated, isLoading } = useAuthStore();
+  const { isAuthenticated, isLoading, needsOnboarding } = useAuthStore();
 
   // Show loading spinner while checking authentication status
   if (isLoading) {
@@ -31,8 +31,9 @@ export const PublicRoute: React.FC<PublicRouteProps> = ({
     );
   }
 
-  // Redirect authenticated users to dashboard
+  // Redirect authenticated users appropriately
   if (isAuthenticated) {
+    if (needsOnboarding) return <Navigate to="/onboarding" replace />;
     return <Navigate to={redirectTo} replace />;
   }
 
