@@ -12,10 +12,10 @@ export function OrganizationStep({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold mb-2 bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent">
+        <h2 className="text-3xl font-medium mb-2 bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent">
           Organization details
         </h2>
-        <p className="text-zinc-300">Where do you work or study?</p>
+        <p className="text-zinc-300 font-medium">Where do you work or study?</p>
       </div>
 
       <div className="pt-4">

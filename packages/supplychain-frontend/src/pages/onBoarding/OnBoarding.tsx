@@ -1,12 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { User, Building, Award } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useAuthStore } from "../../store/authStore";
 import { BackgroundEffects } from "./BackgroundEffects";
@@ -17,13 +11,20 @@ import { PersonalInfoStep } from "./PersonalInfoStep";
 import { OrganizationStep } from "./OrganizationStep";
 import { SupplierInfoStep } from "./SupplierInfoStep";
 import { NavigationFooter } from "./NavigationFooter";
+import { useNavigate } from "react-router-dom";
 
 // Types and constants moved to ./dashboard/*
 
 // Main Dashboard Component
 function onBoarding() {
-  const { user, needsOnboarding, completeOnboarding, isLoading } =
-    useAuthStore();
+  const navigate = useNavigate();
+  const {
+    user,
+    needsOnboarding,
+    completeOnboarding,
+    isLoading,
+    isAuthenticated,
+  } = useAuthStore();
 
   // State
   const [currentStep, setCurrentStep] = useState(0);
@@ -35,6 +36,18 @@ function onBoarding() {
   const [supplierLicenseNumber, setSupplierLicenseNumber] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Route-level guards
+  useEffect(() => {
+    if (isLoading) return;
+    if (!isAuthenticated) {
+      navigate("/login", { replace: true });
+      return;
+    }
+    if (isAuthenticated && !needsOnboarding) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [isAuthenticated, needsOnboarding, isLoading, navigate]);
 
   // Computed
   const steps: OnboardingStep[] = [

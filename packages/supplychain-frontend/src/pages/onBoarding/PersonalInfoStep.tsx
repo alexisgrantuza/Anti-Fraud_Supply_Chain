@@ -16,10 +16,12 @@ export function PersonalInfoStep({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold mb-2 bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent">
+        <h2 className="text-3xl font-medium mb-2 bg-gradient-to-r from-orange-400 to-orange-600 bg-clip-text text-transparent">
           Tell us about yourself
         </h2>
-        <p className="text-zinc-300">Your personal information helps us serve you better</p>
+        <p className="text-zinc-300 font-medium">
+          Your personal information helps us serve you better
+        </p>
       </div>
 
       <div className="space-y-5 pt-4">
